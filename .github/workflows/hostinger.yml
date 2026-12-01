@@ -1,0 +1,58 @@
+name: Desplegar VBS en Hostinger
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hostinger-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+        with:
+          php-version: '8.3'
+          extensions: intl, mbstring, zip
+          coverage: none
+          tools: composer:v2
+      - name: Instalar dependencias y ejecutar pruebas
+        run: |
+          composer install --prefer-dist --no-interaction --no-progress
+          APP_KEY="$(php artisan key:generate --show)" php artisan test
+          php -l scripts/hostinger/front-controller.php
+          bash -n scripts/hostinger/publish.sh
+          bash -n scripts/hostinger/release.sh
+      - name: Compilar recursos con Vite
+        run: |
+          npm ci
+          npm run build
+      - name: Preparar dependencias de producción
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.HOSTINGER_SITE_URL != ''
+        run: composer install --no-dev --prefer-dist --no-interaction --no-progress
+      - name: Publicar en Hostinger
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.HOSTINGER_SITE_URL != ''
+        env:
+          HOSTINGER_SITE_URL: ${{ vars.HOSTINGER_SITE_URL }}
+          HOSTINGER_SSH_HOST: ${{ vars.HOSTINGER_SSH_HOST }}
+          HOSTINGER_SSH_PORT: ${{ vars.HOSTINGER_SSH_PORT }}
+          HOSTINGER_SSH_USER: ${{ vars.HOSTINGER_SSH_USER }}
+          HOSTINGER_SSH_FINGERPRINT: ${{ vars.HOSTINGER_SSH_FINGERPRINT }}
+          HOSTINGER_SSH_PRIVATE_KEY: ${{ secrets.HOSTINGER_SSH_PRIVATE_KEY }}
+        run: bash scripts/hostinger/publish.sh

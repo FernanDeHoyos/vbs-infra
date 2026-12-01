@@ -32,4 +32,6 @@ Define `VBS_QUOTE_RECIPIENT`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_P
 
 En hosting, incluye `public/build/` del paso `npm run build`, apunta el document root a `public/`, configura el dominio HTTPS en `APP_URL`, activa `SESSION_SECURE_COOKIE=true` y mantén `APP_DEBUG=false`. Quedan pendientes la comprobación de Hostinger, una prueba de recepción con SMTP real, la aprobación del aviso de privacidad por VBS y la configuración de Analytics y Search Console cuando se disponga de accesos.
 
+Para Hostinger, la [guía de despliegue automático](docs/07-despliegue-hostinger.md) explica la primera instalación en el dominio temporal y la activación de GitHub Actions para las siguientes versiones.
+
 La documentación original se conserva en [docs](docs/), con los identificadores RF, RN, CU y HU.
