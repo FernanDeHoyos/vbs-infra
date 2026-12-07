@@ -27,7 +27,7 @@ class QuoteController extends Controller
         $validator = Validator::make($input, [
             'name' => ['required', 'string', 'max:100', 'not_regex:/[\r\n]/'],
             'email' => ['required', 'email:rfc', 'max:254'],
-            'service' => ['required', Rule::in(array_keys(config('vbs.services')))],
+            'service' => ['required', Rule::in(array_keys(config('vbs-content.services')))],
             'description' => ['required', 'string', 'min:10', 'max:2000'],
             'consent' => ['accepted'],
         ], [
@@ -44,6 +44,19 @@ class QuoteController extends Controller
             return redirect()->to($returnTo)->withInput($input)->withErrors($validator, 'quote');
         }
 
+        $fields = config('vbs-content.quote_extra_fields');
+        $extra = Validator::make($request->only('details'), [
+            'details' => ['sometimes', 'array:'.implode(',', array_keys($fields))],
+            'details.*' => ['nullable', 'string', 'max:300'],
+        ]);
+
+        if ($extra->fails()) {
+            return redirect()->to($returnTo)->withInput($input + [
+                'details' => array_filter((array) $request->input('details'), 'is_string'),
+            ])->withErrors($extra, 'quote');
+        }
+
+        $input['details'] = $extra->validated()['details'] ?? [];
         $recipient = config('vbs.quote.recipient');
 
         if (! filter_var($recipient, FILTER_VALIDATE_EMAIL)) {
@@ -53,6 +66,12 @@ class QuoteController extends Controller
 
         $body = "Nombre: {$input['name']}\nCorreo: {$input['email']}\n"
             ."Servicio: {$input['service']}\n\n{$input['description']}";
+
+        foreach ($fields as $key => $label) {
+            if (filled($input['details'][$key] ?? null)) {
+                $body .= "\n\n{$label}: {$input['details'][$key]}";
+            }
+        }
 
         try {
             $sent = Mail::mailer(config('vbs.quote.mailer'))->raw($body, function (Message $message) use ($recipient, $input) {

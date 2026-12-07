@@ -11,7 +11,17 @@
     <meta property="og:description" content="{{ $description ?? 'Arquitectura y remodelaciones en Bucaramanga, Santander.' }}">
     <meta property="og:image" content="{{ $socialImage ?? asset('images/'.config('vbs.slides.0.image').'.webp') }}">
     <meta name="theme-color" content="#14232e">
-    <link rel="icon" href="{{ route('media', 'logo') }}" type="image/webp">
+    @php
+        $identity = config('vbs-content.identity');
+        $logo = $identity['logo_dark'] ?: $identity['logo'];
+        $brandLogo = $logo ? asset($logo) : route('media', 'logo');
+        $colors = array_filter(array_intersect_key($identity['brand_colors'], array_flip(['ink', 'paper', 'accent'])),
+            fn ($color) => is_string($color) && preg_match('/^#[0-9a-f]{6}$/iD', $color));
+    @endphp
+    <link rel="icon" href="{{ $identity['logo'] ? asset($identity['logo']) : $brandLogo }}">
+    @if ($colors)
+        <style>:root { @foreach ($colors as $key => $color) --color-{{ $key }}: {{ $color }}; @endforeach }</style>
+    @endif
     @vite(['resources/css/site.css', 'resources/js/site.js'])
 </head>
 <body id="arriba">
@@ -19,7 +29,7 @@
     <header class="site-header">
         <div class="wrap header-inner">
             <a class="brand" href="{{ route('home') }}" aria-label="VBS Infraestructura y Diseño, inicio">
-                <img src="{{ route('media', 'logo') }}" alt="" width="46" height="46">
+                <img src="{{ $brandLogo }}" alt="" width="46" height="46">
                 <span>VBS <small>Infraestructura y Diseño</small></span>
             </a>
             <nav class="navigation" aria-label="Principal">
@@ -38,6 +48,6 @@
     <main id="contenido">
         @yield('content')
     </main>
-    @include('partials.footer', ['footerContact' => config('vbs.contact')])
+    @include('partials.footer', ['footerContact' => config('vbs-content.contact')])
 </body>
 </html>

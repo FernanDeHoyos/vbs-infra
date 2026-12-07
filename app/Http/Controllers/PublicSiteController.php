@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Slide;
 use App\Services\PublicPortfolio;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -10,30 +11,38 @@ class PublicSiteController extends Controller
 {
     public function home(Request $request, PublicPortfolio $portfolio)
     {
-        $categories = config('vbs.categories');
-        $category = $this->category($request);
+        $categories = $portfolio->categories();
+        $category = $this->category($request, $categories);
+        $projects = $portfolio->projectsIn($category);
+        $slides = $this->slides();
+
+        if (config('cms.enabled')) {
+            $projects = array_filter($projects, fn (array $project) => $project['featured'])
+                + array_filter($projects, fn (array $project) => ! $project['featured']);
+        }
 
         return view('pages.home', [
-            'projects' => array_slice($portfolio->projectsIn($category), 0, 3, preserve_keys: true),
+            'projects' => array_slice($projects, 0, 3, preserve_keys: true),
             'categories' => $categories,
             'category' => $category,
-            'slides' => config('vbs.slides'),
-            'services' => config('vbs.services'),
-            'contact' => config('vbs.contact'),
-            'featuredProject' => $portfolio->published()['renovacion-de-patio'] ?? null,
+            'slides' => $slides,
+            'services' => config('vbs-content.services'),
+            'contact' => config('vbs-content.contact'),
+            'featuredProject' => $portfolio->featured(),
         ]);
     }
 
     public function projects(Request $request, PublicPortfolio $portfolio)
     {
-        $category = $this->category($request);
+        $categories = $portfolio->categories();
+        $category = $this->category($request, $categories);
         $page = $this->page($request);
         $projects = $portfolio->paginate($category, $page);
         abort_if($page > $projects->lastPage(), 404);
 
         return view('pages.projects', [
             'projects' => $projects,
-            'categories' => config('vbs.categories'),
+            'categories' => $categories,
             'category' => $category,
             'canonical' => route('projects.index', $this->catalogQuery($category, $page)),
         ]);
@@ -43,7 +52,7 @@ class PublicSiteController extends Controller
     {
         $published = $portfolio->published();
         $project = $published[$slug] ?? abort(404);
-        $category = $this->category($request);
+        $category = $this->category($request, $portfolio->categories());
         $neighbors = $portfolio->projectsIn($category);
 
         if (! isset($neighbors[$slug])) {
@@ -57,7 +66,7 @@ class PublicSiteController extends Controller
 
         return view('pages.project', [
             'project' => $project,
-            'categoryName' => config('vbs.categories')[$project['category']],
+            'categoryName' => $project['category_name'],
             'backToCatalog' => route('projects.index', $this->catalogQuery($category, $backPage)),
             'previous' => $slugs[$position - 1] ?? null,
             'next' => $slugs[$position + 1] ?? null,
@@ -100,11 +109,35 @@ class PublicSiteController extends Controller
         ]);
     }
 
-    private function category(Request $request): ?string
+    private function category(Request $request, array $categories): ?string
     {
         $value = $request->query('categoria');
 
-        return is_string($value) && isset(config('vbs.categories')[$value]) ? $value : null;
+        return is_string($value) && isset($categories[$value]) ? $value : null;
+    }
+
+    private function slides(): array
+    {
+        if (! config('cms.enabled')) {
+            return array_map(fn (array $slide) => $slide + [
+                'url' => asset('images/'.$slide['image'].'.webp'),
+                'mobile' => asset('images/'.$slide['image'].'-movil.webp'),
+                'concept' => true,
+            ], config('vbs.slides'));
+        }
+
+        return Slide::where('published', true)->orderBy('position')->orderBy('id')->get()->map(function (Slide $slide) {
+            if ($slide->image) {
+                $parameters = ['slide' => $slide->id, 'image' => pathinfo($slide->image, PATHINFO_FILENAME)];
+                $url = route('cms.slide-image', $parameters + ['size' => 'large']);
+                $mobile = route('cms.slide-image', $parameters + ['size' => 'small']);
+            } else {
+                $url = asset('images/'.$slide->legacy_image.'.webp');
+                $mobile = asset('images/'.$slide->legacy_image.'-movil.webp');
+            }
+
+            return $slide->toArray() + ['url' => $url, 'mobile' => $mobile, 'concept' => (bool) $slide->legacy_image];
+        })->all();
     }
 
     private function page(Request $request): int

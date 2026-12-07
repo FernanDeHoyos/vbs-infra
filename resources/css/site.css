@@ -126,12 +126,13 @@ h1 em, h2 em { color: var(--brown); }
 .hero-credit { color: #eeeae1; font-size: .82rem; }
 .carousel-controls {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    grid-template-columns: repeat(var(--slide-count, 3), minmax(0, 1fr)) auto;
     align-items: end;
     gap: .85rem;
     width: min(31rem, 100%);
 }
 .carousel-controls:has(.carousel-option:only-child) { grid-template-columns: 1fr; }
+.carousel-controls .carousel-playback { grid-column: -2 / -1; grid-row: 1; }
 .carousel-option {
     display: grid;
     align-content: center;
@@ -183,6 +184,10 @@ h1 em, h2 em { color: var(--brown); }
 .service-card { display: flex; flex-direction: column; align-items: start; gap: .75rem; padding: clamp(1rem, 2.5vw, 2rem); background: #182830; min-width: 0; }
 .service-card:hover { background: #20333d; }
 .service-card h3 { color: var(--sand); }
+.service-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.company-facts { margin-top: 1.25rem; }
+.company-facts dt { font-weight: 750; }
+.company-facts dd { margin-bottom: .8rem; }
 .service-card p { flex: 1; color: var(--muted-on-dark); }
 .service-card .text-link { margin-top: .3rem; font-size: .9rem; }
 

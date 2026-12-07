@@ -1,5 +1,7 @@
 # Despliegue automático de VBS en Hostinger
 
+Para activar la edición de carrusel y proyectos, sigue la [guía del panel de contenido](08-cms-vbs.md) después de publicar el código.
+
 GitHub Actions ejecuta las pruebas de Laravel y compila Vite en cada cambio de `main`. Cuando está configurado `HOSTINGER_SITE_URL`, un push o una ejecución manual desde `main` también publica la versión y comprueba la portada, el portafolio y `/up`. Los pull requests ejecutan las pruebas y la compilación.
 
 ## Primera instalación

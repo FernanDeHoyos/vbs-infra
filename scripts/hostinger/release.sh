@@ -61,9 +61,17 @@ mkdir -p -- "$release/bootstrap/cache"
 test -r "$release/vendor/autoload.php"
 test -r "$release/public/build/manifest.json"
 
+ln -s -- "$site/vbs-app/.env" "$release/.env"
+ln -s -- "$site/vbs-app/storage" "$release/storage"
+php "$release/artisan" cms:deploy
+
 # Conserva los archivos con hash que todavía puede usar la versión anterior.
 rsync -a --exclude='/manifest.json' -- "$release/public/build/" "$public/build/"
 rsync -a -- "$release/public/images/" "$public/images/"
+for assets in css js fonts; do
+    mkdir -p -- "$public/$assets/filament"
+    rsync -a -- "$release/public/$assets/filament/" "$public/$assets/filament/"
+done
 cp -- "$release/public/build/manifest.json" "$public/build/manifest-$id.json"
 cp -- "$public/index.php" "$backup"
 cp -- "$release/scripts/hostinger/front-controller.php" "$next_index"

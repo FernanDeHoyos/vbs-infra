@@ -3,7 +3,7 @@
         <div class="footer-grid">
             <div class="footer-studio">
                 <a class="brand" href="{{ route('home') }}" aria-label="Ir al inicio de VBS">
-                    <img src="{{ route('media', 'logo') }}" alt="" width="46" height="46" loading="lazy">
+                    <img src="{{ $brandLogo }}" alt="" width="46" height="46" loading="lazy">
                     <span>VBS <small>Infraestructura y Diseño</small></span>
                 </a>
                 <p>Arquitectura, interiores y construcción en Santander.</p>
@@ -19,7 +19,7 @@
             <nav class="footer-column" aria-label="Servicios de VBS">
                 <h2>Servicios</h2>
                 <ul>
-                    @foreach (array_keys(config('vbs.services')) as $service)
+                    @foreach (array_keys(config('vbs-content.services')) as $service)
                         <li><a href="{{ route('home') }}#servicio-{{ Str::slug($service) }}">{{ $service }}</a></li>
                     @endforeach
                 </ul>
@@ -30,10 +30,15 @@
                     <span>{{ $footerContact['location'] }}</span>
                     <a href="mailto:{{ $footerContact['email'] }}">{{ $footerContact['email'] }}</a>
                     <a href="tel:{{ $footerContact['telephone'] }}">{{ $footerContact['phone'] }}</a>
+                    @if ($footerContact['address']) <span>{{ $footerContact['address'] }}</span> @endif
+                    @if ($footerContact['hours']) <span>{{ $footerContact['hours'] }}</span> @endif
                 </address>
                 <div class="footer-social">
                     <a href="{{ $footerContact['whatsapp'] }}">WhatsApp</a>
                     <a href="{{ $footerContact['instagram'] }}">Instagram</a>
+                    @foreach ($footerContact['social_links'] as $name => $url)
+                        <a href="{{ $url }}">{{ $name }}</a>
+                    @endforeach
                 </div>
             </div>
         </div>

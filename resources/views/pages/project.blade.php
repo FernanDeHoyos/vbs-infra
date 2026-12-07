@@ -2,7 +2,7 @@
     'title' => $project['title'].' | VBS Infraestructura y Diseño',
     'description' => $project['description'],
     'canonical' => route('projects.show', request()->route('slug')),
-    'socialImage' => route('media', $project['after']),
+    'socialImage' => $project['cover_photo']['url'],
 ])
 
 @section('content')
@@ -10,16 +10,21 @@
     'kicker' => $categoryName,
     'heading' => $project['title'],
     'lead' => $project['description'],
-    'cover' => route('media', $project['after']),
+    'cover' => $project['cover_photo']['url'],
+    'mobileCover' => $project['cover_photo']['small'],
     'backLink' => $backToCatalog,
     'backLabel' => 'Volver al portafolio',
 ])
 <section class="wrap project-detail">
+    @if ($project['location'] || $project['year'])
+        <p class="eyebrow mb-5">{{ implode(' · ', array_filter([$project['location'], $project['year']])) }}</p>
+    @endif
+    @if ($project['before_photo'])
     <div class="comparison" x-data="comparison" x-cloak>
         <h2>Antes <em>y después</em></h2>
         <div class="comparison-image" :style="{ '--before': position + '%' }">
-            <img src="{{ route('media', $project['after']) }}" alt="{{ $project['after_alt'] }}" width="740" height="393">
-            <img class="comparison-before" src="{{ route('media', $project['before']) }}" alt="{{ $project['before_alt'] }}" width="740" height="393">
+            <img src="{{ $project['cover_photo']['url'] }}" alt="{{ $project['cover_photo']['alt'] }}" width="740" height="393" loading="lazy">
+            <img class="comparison-before" src="{{ $project['before_photo']['url'] }}" alt="{{ $project['before_photo']['alt'] }}" width="740" height="393" loading="lazy">
             <span class="comparison-rule" aria-hidden="true"></span>
             <span class="image-label label-before" aria-hidden="true">Antes</span>
             <span class="image-label label-after" aria-hidden="true">Después</span>
@@ -31,14 +36,15 @@
             <span>Antes</span>
         </div>
     </div>
+    @endif
     <h2>Galería del <em>proyecto</em></h2>
     <div class="static-gallery grid gap-6 sm:grid-cols-2">
-        @foreach (['before' => 'Antes', 'after' => 'Después'] as $key => $label)
+        @foreach ($project['gallery'] as $photo)
             <figure>
-                <a href="{{ route('media', $project[$key]) }}" aria-label="Ver en tamaño completo: {{ $project[$key.'_alt'] }}">
-                    <img src="{{ route('media', $project[$key]) }}" alt="{{ $project[$key.'_alt'] }}" loading="lazy" width="740" height="393">
+                <a href="{{ $photo['url'] }}" aria-label="Ver en tamaño completo: {{ $photo['alt'] }}">
+                    <img src="{{ $photo['small'] }}" alt="{{ $photo['alt'] }}" loading="lazy" width="740" height="393">
                 </a>
-                <figcaption>{{ $label }}</figcaption>
+                @isset($photo['label']) <figcaption>{{ $photo['label'] }}</figcaption> @endisset
             </figure>
         @endforeach
     </div>

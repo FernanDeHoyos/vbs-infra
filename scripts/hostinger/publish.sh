@@ -45,7 +45,8 @@ if ! ssh "${ssh_options[@]}" -p "$HOSTINGER_SSH_PORT" "$remote" \
 fi
 
 tar -czf "$scratch/release.tgz" --exclude='bootstrap/cache/*' \
-    app artisan bootstrap config routes resources/views vendor public/build public/images scripts/hostinger/front-controller.php
+    app artisan bootstrap config database/migrations routes resources/views vendor public/build public/images \
+    public/css/filament public/js/filament public/fonts/filament scripts/hostinger/front-controller.php
 
 scp "${ssh_options[@]}" -P "$HOSTINGER_SSH_PORT" "$scratch/release.tgz" \
     "$remote:domains/$domain/.vbs-$id.tgz"

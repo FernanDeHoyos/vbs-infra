@@ -10,8 +10,8 @@
                 :data-current="active === {{ $loop->index }} ? 'true' : 'false'"
                 :data-previous="previous === {{ $loop->index }} ? 'true' : 'false'"
                 :aria-hidden="active !== {{ $loop->index }}" @if (!$loop->first) aria-hidden="true" @endif>
-                <source media="(max-width: 43rem)" srcset="{{ asset('images/'.$slide['image'].'-movil.webp') }}">
-                <img src="{{ asset('images/'.$slide['image'].'.webp') }}" alt="{{ $slide['alt'] }}"
+                <source media="(max-width: 43rem)" srcset="{{ $slide['mobile'] }}">
+                <img src="{{ $slide['url'] }}" alt="{{ $slide['alt'] }}"
                     width="1672" height="940" @if ($loop->first) fetchpriority="high" @else fetchpriority="low" @endif>
             </picture>
         @endforeach
@@ -24,9 +24,9 @@
                         :data-current="active === {{ $loop->index }} ? 'true' : 'false'"
                         :data-previous="previous === {{ $loop->index }} ? 'true' : 'false'"
                         :aria-hidden="active !== {{ $loop->index }}" @if (!$loop->first) aria-hidden="true" @endif>
-                        <p class="eyebrow">{{ $slide['eyebrow'] }}</p>
-                        <h2>{{ $slide['lead'] }} <em>{{ $slide['emphasis'] }}</em></h2>
-                        <p class="intro">{{ $slide['summary'] }}</p>
+                        @if ($slide['eyebrow']) <p class="eyebrow">{{ $slide['eyebrow'] }}</p> @endif
+                        <h2>{{ $slide['lead'] }}@if ($slide['emphasis']) <em>{{ $slide['emphasis'] }}</em>@endif</h2>
+                        @if ($slide['summary']) <p class="intro">{{ $slide['summary'] }}</p> @endif
                     </div>
                 @endforeach
             </div>
@@ -36,7 +36,7 @@
             </div>
         </div>
         <div class="hero-footer">
-            <div class="carousel-controls" x-cloak role="group" aria-label="Controles del carrusel"
+            <div class="carousel-controls" style="--slide-count: {{ min(count($slides), 3) }}" x-cloak role="group" aria-label="Controles del carrusel"
                 @pointerenter="hover($event, true)" @pointerleave="hover($event, false)"
                 @keydown.left.prevent="step(-1)" @keydown.right.prevent="step(1)">
                 @foreach ($slides as $slide)
@@ -55,7 +55,9 @@
                     </button>
                 @endif
             </div>
-            <p class="hero-credit">Visualizaciones conceptuales</p>
+            @if (collect($slides)->contains('concept', true))
+                <p class="hero-credit" x-show="{{ json_encode(array_column($slides, 'concept')) }}[active]">Visualizaciones conceptuales</p>
+            @endif
             <p class="sr-only" role="status" x-text="announcement"></p>
         </div>
     </div>

@@ -1,0 +1,79 @@
+@import "@fontsource-variable/manrope";
+@import "@fontsource/instrument-serif/latin-400.css";
+@import "../../vendor/filament/filament/resources/css/theme.css";
+
+@source "../../app/Filament";
+@source "../views/filament";
+
+:root {
+    --vbs-ink: #15252e;
+    --vbs-paper: #f7f5ef;
+    --vbs-accent: #ddb68f;
+    --vbs-display: "Instrument Serif", Georgia, serif;
+}
+
+.fi-body {
+    font-family: "Manrope Variable", system-ui, sans-serif;
+}
+
+.fi-body:not(.dark .fi-body) {
+    background: var(--vbs-paper);
+}
+
+.fi-header-heading, .fi-simple-header-heading {
+    font-family: var(--vbs-display);
+    font-size: clamp(2.35rem, 3.5vw, 3.1rem);
+    font-weight: 400;
+    letter-spacing: -.02em;
+}
+
+.fi-simple-layout {
+    background:
+        radial-gradient(ellipse at 95% 8%, #a1754b54, transparent 45%),
+        linear-gradient(125deg, #101d25, #203b49);
+}
+
+.fi-simple-main {
+    border-top: 3px solid var(--vbs-accent);
+}
+
+.vbs-admin-brand { display: inline-flex; align-items: center; gap: .75rem; }
+.vbs-admin-brand img { border: 1px solid #a77b5759; border-radius: 50%; object-fit: cover; }
+.vbs-admin-brand strong, .vbs-admin-brand small { display: block; line-height: 1; }
+.vbs-admin-brand strong { font-size: 1.2rem; letter-spacing: -.04em; }
+.vbs-admin-brand small { margin-top: .3rem; font-size: .67rem; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; }
+.vbs-login-help { border-top: 1px solid #98744d36; padding-top: 1rem; font-size: .85rem; line-height: 1.6; }
+.vbs-login-help a { display: inline-block; margin-top: .65rem; text-decoration: underline; text-underline-offset: .22em; }
+
+.vbs-admin-welcome {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.4rem;
+    min-height: 12rem;
+    padding: clamp(1.4rem, 4vw, 2.6rem);
+    border-radius: 1rem;
+    background:
+        linear-gradient(95deg, #101d25f5, #15262eb0),
+        var(--vbs-workspace-image) center / cover;
+    color: var(--vbs-paper);
+}
+
+.vbs-admin-welcome h2 { font: 400 clamp(2.6rem, 6vw, 4.7rem)/1 var(--vbs-display); }
+.vbs-admin-welcome p { margin-bottom: .7rem; color: var(--vbs-accent); font-size: .73rem; letter-spacing: .14em; font-weight: 800; text-transform: uppercase; }
+.vbs-admin-welcome a { display: inline-flex; align-items: center; gap: .55rem; border: 1px solid #ddb68f94; border-radius: 2rem; padding: .7rem 1rem; font-size: .82rem; font-weight: 750; }
+.vbs-admin-welcome a:hover { background: var(--vbs-accent); color: var(--vbs-ink); }
+
+.vbs-admin-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); margin-top: 1rem; }
+.vbs-admin-card { position: relative; display: block; padding: 1.2rem 1.2rem 2.5rem; border-radius: .9rem; border: 1px solid #cdbba663; background: #fffefa; color: var(--vbs-ink); }
+.vbs-admin-card:hover { border-color: #955f3f; box-shadow: 0 8px 26px #4c392512; }
+.vbs-admin-card:focus-visible, .vbs-admin-welcome a:focus-visible { outline: 2px solid #ad754e; outline-offset: 4px; }
+.vbs-admin-card-icon { display: inline-grid; width: 2.4rem; height: 2.4rem; place-items: center; border-radius: .6rem; background: #f2e7d9; color: #74482e; }
+.vbs-admin-card svg, .vbs-admin-welcome svg { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+.vbs-admin-card-detail { display: block; margin-top: .85rem; color: #775139; font-size: .73rem; font-weight: 800; }
+.vbs-admin-card h3 { margin: .25rem 0 .4rem; font: 400 1.95rem/1.04 var(--vbs-display); }
+.vbs-admin-card p { font-size: .84rem; line-height: 1.55; }
+.vbs-admin-card-arrow { position: absolute; right: 1rem; bottom: 1rem; color: #775139; }
+.dark .vbs-admin-card { background: #182830; color: var(--vbs-paper); }
+.dark .vbs-admin-card-detail, .dark .vbs-admin-card-arrow { color: var(--vbs-accent); }

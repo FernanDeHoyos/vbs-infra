@@ -1,19 +1,51 @@
-@extends('layouts.site')
+@extends('layouts.site', ['socialImage' => $slides[0]['url'] ?? route('media', 'logo')])
 
 @section('content')
-@include('partials.hero')
+@if ($slides)
+    @include('partials.hero')
+@else
+    @include('partials.page-intro', [
+        'kicker' => 'Arquitectura y diseño en Bucaramanga',
+        'heading' => config('vbs-content.company.tagline') ?: 'VBS Infraestructura y Diseño',
+    ])
+@endif
 
 <section id="nosotros" class="section about">
     <div class="wrap about-layout">
         <div class="about-copy" data-reveal="stagger">
             <p class="eyebrow">El estudio</p>
-            <h2>Del concepto <em>a la obra.</em></h2>
-            <p class="section-lead">Somos VBS Infraestructura y Diseño. Acompañamos a nuestros clientes desde las primeras decisiones de diseño hasta la ejecución, integrando distribución, materiales y presupuesto en cada etapa.</p>
+            <h2>
+                @if ($tagline = config('vbs-content.company.tagline'))
+                    {{ $tagline }}
+                @else
+                    Del concepto <em>a la obra.</em>
+                @endif
+            </h2>
+            <p class="section-lead">{{ config('vbs-content.company.description') }}</p>
+            @php
+                $company = config('vbs-content.company');
+                $facts = array_filter([
+                    'Misión' => $company['mission'],
+                    'Visión' => $company['vision'],
+                    'Valores' => implode(', ', $company['values']),
+                    'Experiencia' => $company['experience_years'] ? $company['experience_years'].' años' : null,
+                    'Diferenciadores' => implode(', ', $company['differentiators']),
+                    'Cobertura' => implode(', ', $company['coverage']),
+                ]);
+            @endphp
+            @if ($facts)
+                <dl class="company-facts">
+                    @foreach ($facts as $label => $value)
+                        <dt>{{ $label }}</dt>
+                        <dd>{{ $value }}</dd>
+                    @endforeach
+                </dl>
+            @endif
         </div>
         @if ($featuredProject)
             <figure class="about-photo" data-reveal>
                 <div class="about-photo-frame">
-                    <img src="{{ route('media', $featuredProject['after']) }}" alt="{{ $featuredProject['after_alt'] }}" width="740" height="393" loading="lazy" decoding="async" data-parallax>
+                    <img src="{{ $featuredProject['cover_photo']['small'] }}" alt="{{ $featuredProject['cover_photo']['alt'] }}" width="740" height="393" loading="lazy" decoding="async" data-parallax>
                 </div>
                 <figcaption>{{ $featuredProject['title'] }} · Portafolio VBS</figcaption>
             </figure>
@@ -31,6 +63,9 @@
         <div class="service-grid" data-reveal="stagger">
             @foreach ($services as $name => $summary)
                 <a class="service-card" id="servicio-{{ Str::slug($name) }}" href="{{ route('home', ['servicio' => $name]) }}#cotizacion">
+                    @if ($photo = config('vbs-content.service_photos')[$name] ?? null)
+                        <img src="{{ asset($photo['path']) }}" alt="{{ $photo['alt'] ?? '' }}" width="720" height="405" loading="lazy" decoding="async">
+                    @endif
                     <h3>{{ $name }}</h3>
                     <p>{{ $summary }}</p>
                     <span class="text-link">Cotizar servicio</span>
@@ -62,6 +97,22 @@
     </div>
 </section>
 
+@if ($testimonials = config('vbs-content.testimonials'))
+    <section class="section" aria-labelledby="testimonials-title">
+        <div class="wrap">
+            <h2 id="testimonials-title">Testimonios</h2>
+            <div class="mt-8 grid gap-6 md:grid-cols-2">
+                @foreach ($testimonials as $testimonial)
+                    <figure>
+                        <blockquote>{{ $testimonial['quote'] }}</blockquote>
+                        <figcaption class="mt-2 font-bold">{{ $testimonial['name'] }}</figcaption>
+                    </figure>
+                @endforeach
+            </div>
+        </div>
+    </section>
+@endif
+
 <section id="cotizacion" class="section contact ink-section">
     <div class="wrap contact-grid grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
         <div data-reveal="stagger">
@@ -72,6 +123,8 @@
                 {{ $contact['location'] }}<br>
                 <a href="mailto:{{ $contact['email'] }}">{{ $contact['email'] }}</a><br>
                 <a href="tel:{{ $contact['telephone'] }}">{{ $contact['phone'] }}</a>
+                @if ($contact['address']) <br>{{ $contact['address'] }} @endif
+                @if ($contact['hours']) <br>{{ $contact['hours'] }} @endif
             </address>
             <a class="button button-accent" href="{{ $contact['whatsapp'] }}">Escribir por WhatsApp</a>
         </div>

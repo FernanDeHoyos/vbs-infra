@@ -37,6 +37,13 @@
         <textarea id="description" name="description" rows="4" minlength="10" maxlength="2000" required @error('description', 'quote') aria-invalid="true" aria-describedby="description-error" @enderror>{{ old('description') }}</textarea>
         @error('description', 'quote') <small class="field-error" id="description-error">{{ $message }}</small> @enderror
     </div>
+    @foreach (config('vbs-content.quote_extra_fields') as $field => $label)
+        <div class="form-field">
+            <label for="quote-{{ $field }}">{{ $label }} (opcional)</label>
+            <input id="quote-{{ $field }}" name="details[{{ $field }}]" type="text" maxlength="300" value="{{ old('details.'.$field) }}">
+            @error('details.'.$field, 'quote') <small class="field-error">{{ $message }}</small> @enderror
+        </div>
+    @endforeach
     <div hidden>
         <label for="website">Sitio web</label>
         <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">

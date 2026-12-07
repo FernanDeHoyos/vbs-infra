@@ -1,14 +1,6 @@
 <?php
 
 return [
-    'contact' => [
-        'location' => 'Bucaramanga, Santander',
-        'email' => 'Gerenciavbsid@gmail.com',
-        'phone' => '+57 304 3900398',
-        'telephone' => '+573043900398',
-        'whatsapp' => 'https://wa.me/573043900398',
-        'instagram' => 'https://www.instagram.com/vbs.infraestructuraydiseno/',
-    ],
     'quote' => [
         'recipient' => env('VBS_QUOTE_RECIPIENT'),
         'mailer' => 'smtp',
@@ -45,12 +37,6 @@ return [
             'emphasis' => 'habitar afuera.',
             'summary' => 'Renovamos patios, terrazas y cubiertas para conectarlos con la vida cotidiana.',
         ],
-    ],
-    'services' => [
-        'Arquitectura' => 'Diseñamos espacios residenciales, comerciales e institucionales según las necesidades de cada proyecto.',
-        'Diseño de interiores' => 'Definimos materiales, iluminación y distribución para aprovechar mejor cada espacio.',
-        'Remodelaciones' => 'Renovamos cocinas, patios y otros espacios para adaptarlos a nuevas formas de uso.',
-        'Presupuestos y construcción' => 'Te acompañamos con la planeación del presupuesto y la ejecución de la obra.',
     ],
     'projects' => [
         'remodelacion-de-cocina' => [
