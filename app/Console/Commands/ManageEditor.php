@@ -12,6 +12,7 @@ class ManageEditor extends Command
     protected $signature = 'cms:editor {email : Correo de la cuenta}
         {--owner : Conceder administración del equipo}
         {--reset-password : Elegir una contraseña nueva}
+        {--generate-password : Generar una contraseña temporal de 24 horas}
         {--revoke : Suspender el acceso de un editor}';
 
     protected $description = 'Crea una cuenta editorial o modifica su permiso de acceso';
@@ -27,9 +28,11 @@ class ManageEditor extends Command
         }
 
         $user = User::where('email', $email)->first();
+        $generatePassword = $this->option('generate-password');
+        $resetPassword = $this->option('reset-password');
 
         if ($this->option('revoke')) {
-            if ($user === null || $user->is_cms_owner || $this->option('owner') || $this->option('reset-password')) {
+            if ($user === null || $user->is_cms_owner || $this->option('owner') || $resetPassword || $generatePassword) {
                 $this->error('Indica una cuenta editorial existente para suspenderla.');
 
                 return self::FAILURE;
@@ -43,6 +46,12 @@ class ManageEditor extends Command
         }
 
         $newUser = $user === null;
+        if (! $newUser && $generatePassword && ! $resetPassword) {
+            $this->error('La cuenta ya existe. Usa --reset-password para emitir otra contraseña temporal.');
+
+            return self::FAILURE;
+        }
+
 
         if ($newUser) {
             $name = trim((string) $this->ask('Nombre'));
@@ -56,7 +65,11 @@ class ManageEditor extends Command
             $user = new User(compact('name', 'email'));
         }
 
-        if ($newUser || ! $user->is_editor || $this->option('reset-password')) {
+        $generatedPassword = null;
+        if ($generatePassword) {
+            $generatedPassword = Str::password(24, symbols: false);
+            $user->replacePassword($generatedPassword, temporary: true);
+        } elseif ($newUser || ! $user->is_editor || $resetPassword) {
             $password = $this->secret('Contraseña (mínimo 12 caracteres)');
 
             if (Validator::make(compact('password'), [
@@ -77,6 +90,12 @@ class ManageEditor extends Command
 
         $user->save();
         $this->info($user->is_cms_owner ? 'Administrador del equipo habilitado.' : 'Acceso editorial habilitado.');
+
+        if ($generatedPassword !== null) {
+            $this->line('Correo de acceso: '.$user->email);
+            $this->line('Contraseña temporal: '.$generatedPassword);
+            $this->info('Cópiala ahora y entrégala por un canal privado. Vence en 24 horas y se cambia en el primer acceso.');
+        }
 
         return self::SUCCESS;
     }

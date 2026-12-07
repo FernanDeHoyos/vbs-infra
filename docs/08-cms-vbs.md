@@ -16,7 +16,26 @@ Con la base local configurada en `.env`, ejecuta `php artisan migrate`, `php art
 
 ## Cuentas y recuperación sin correo ni SMS
 
-- La primera cuenta administradora se designa desde terminal con `php artisan cms:editor administracion@example.com --owner`. Si el editor ya existe y tiene acceso, conserva su contraseña. Sustituye el correo de ejemplo por el de la persona autorizada.
+Para crear cuentas desde Windows, abre PowerShell y conéctate por SSH con el comando que muestra hPanel. Una vez en el servidor, entra al dominio y selecciona el `artisan` de la versión publicada:
+
+```bash
+cd "$HOME/domains/tu-dominio"
+artisan=".vbs-deploy/releases/$(cat .vbs-deploy/current)/artisan"
+```
+
+Para el alta, sustituye el correo de ejemplo por el de la persona y escribe su nombre cuando la terminal lo pida.
+
+```bash
+# Administrador inicial con acceso a Equipo.
+php "$artisan" cms:editor administracion@example.com --owner --generate-password
+
+# Editor adicional para carrusel y proyectos.
+php "$artisan" cms:editor editor@example.com --generate-password
+```
+
+Cada alta muestra una contraseña independiente del nombre y correo. Se guarda en la base como hash, vence en 24 horas y debe cambiarse al iniciar sesión. Copia y entrega la clave por un canal privado. Si el correo ya existe, para emitir otra clave usa `php "$artisan" cms:editor editor@example.com --reset-password --generate-password`. El comando conserva el rol de la cuenta.
+
+- Para dar permisos de administración a un editor existente sin cambiarle su contraseña, ejecuta `php "$artisan" cms:editor administracion@example.com --owner`.
 - El administrador abre **Equipo → Agregar editor**, registra el nombre y el correo de acceso, muestra la clave generada y la copia antes de guardar. Verifica la identidad de la persona y entrega la clave por un canal privado. La clave temporal vence a las 24 horas. Al entrar con ella, la persona debe elegir una contraseña propia y volver a iniciar sesión.
 - Para recuperar una cuenta de editor, usa **Equipo → Restablecer clave**. La clave nueva invalida la anterior. Si el usuario puede entrar, puede cambiar su propia contraseña desde **Mi cuenta**.
 - Para recuperar una cuenta administradora, usa el acceso a terminal del alojamiento y ejecuta `php "$artisan" cms:editor administracion@example.com --reset-password`. Esa operación solicita la contraseña nueva sin mostrarla. La opción **Suspender** del panel retira el acceso a un editor hasta que el administrador emita otra clave.
@@ -25,12 +44,12 @@ Con la base local configurada en `.env`, ejecuta `php artisan migrate`, `php art
 
 1. Crea la base MariaDB y su usuario en hPanel. En el `.env` persistente de `vbs-app`, configura `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` y `DB_PASSWORD` con los valores del panel. Mantén `APP_DEBUG=false` y revisa que PHP web y PHP por SSH tengan `pdo_mysql` y GD con WebP. Para admitir los 8 MB por foto, configura `upload_max_filesize` de al menos 8 MB y `post_max_size` superior.
 2. Publica el código con [el flujo de GitHub Actions](07-despliegue-hostinger.md). Deja `VBS_CMS_ENABLED=false` durante esa primera publicación, mientras preparas la base de datos.
-3. Desde SSH, entra en la carpeta del dominio y ejecuta lo siguiente con el correo del editor. El comando solicita la contraseña sin mostrarla.
+3. Desde SSH, entra en la carpeta del dominio y ejecuta lo siguiente con el correo de la persona administradora. El comando pide el nombre y genera su contraseña temporal.
 
    ```bash
    artisan=".vbs-deploy/releases/$(cat .vbs-deploy/current)/artisan"
    php "$artisan" migrate --force
-   php "$artisan" cms:editor administracion@example.com --owner
+   php "$artisan" cms:editor administracion@example.com --owner --generate-password
    ```
 
 4. Cambia `VBS_CMS_ENABLED=true` en `vbs-app/.env`. Si existen cachés de configuración o rutas, límpialas con `php "$artisan" config:clear` y `php "$artisan" route:clear`. Abre `/admin/login` por HTTPS y verifica la publicación de una ficha y una diapositiva. Las publicaciones posteriores aplican las migraciones pendientes cuando el CMS está activo.

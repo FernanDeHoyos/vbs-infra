@@ -15,9 +15,11 @@ use Filament\Auth\Pages\Login;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use Symfony\Component\Console\Tester\CommandTester;
 use Tests\TestCase;
 
 class CmsTest extends TestCase
@@ -59,6 +61,41 @@ class CmsTest extends TestCase
         $this->get('/admin/carrusel')->assertOk();
         $this->get('/admin/categorias')->assertOk();
         $this->get('/admin/equipo')->assertForbidden();
+    }
+
+    public function test_the_cli_generates_temporary_credentials_for_new_accounts(): void
+    {
+        $command = Artisan::all()['cms:editor'];
+        $adminParameters = ['email' => 'Admin@example.com', '--owner' => true, '--generate-password' => true];
+        $editorParameters = ['email' => 'editor@example.com', '--generate-password' => true];
+
+        foreach ([
+            [$adminParameters, 'Administrador VBS', true],
+            [$editorParameters, 'Editor VBS', false],
+        ] as [$parameters, $name, $isOwner]) {
+            $tester = new CommandTester($command);
+            $tester->setInputs([$name]);
+            self::assertSame(0, $tester->execute($parameters));
+            self::assertSame(1, preg_match('/Contraseña temporal: ([a-zA-Z0-9]{24})/', $tester->getDisplay(), $parts));
+            $user = User::where('email', strtolower($parameters['email']))->firstOrFail();
+            self::assertSame($name, $user->name);
+            self::assertTrue($user->is_editor);
+            self::assertSame($isOwner, $user->is_cms_owner);
+            self::assertTrue(Hash::check($parts[1], $user->password));
+            self::assertTrue($user->temporary_password_expires_at->isFuture());
+        }
+
+        $user = User::where('email', 'editor@example.com')->firstOrFail();
+        $hash = $user->password;
+        $tester = new CommandTester($command);
+        self::assertSame(1, $tester->execute($editorParameters + ['--owner' => true]));
+        $user->refresh();
+        self::assertSame($hash, $user->password);
+        self::assertFalse($user->is_cms_owner);
+
+        $tester = new CommandTester($command);
+        self::assertSame(0, $tester->execute($editorParameters + ['--reset-password' => true]));
+        self::assertNotSame($hash, $user->fresh()->password);
     }
 
     public function test_owner_can_create_an_editor_and_recover_their_account_without_email(): void
