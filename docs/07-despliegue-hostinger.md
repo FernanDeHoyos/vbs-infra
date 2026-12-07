@@ -26,6 +26,8 @@ GitHub Actions ejecuta las pruebas de Laravel y compila Vite en cada cambio de `
 
 Crea el secreto de repositorio `HOSTINGER_SSH_PRIVATE_KEY` con el contenido del archivo privado de la clave dedicada. Desde **Actions → Desplegar VBS en Hostinger → Run workflow**, selecciona `main` y ejecuta el primer despliegue. Consulta el paso **Publicar en Hostinger** para ver la URL y la versión comprobada.
 
+Si aparece `error in libcrypto`, revisa el secreto de GitHub. Usa el archivo privado OpenSSH que empieza con `-----BEGIN OPENSSH PRIVATE KEY-----` y termina con `-----END OPENSSH PRIVATE KEY-----`, con sus líneas originales. En hPanel registra el archivo público terminado en `.pub` del mismo par de claves.
+
 ## Archivos que conserva el despliegue
 
 - Laravel sigue leyendo el `.env` y el almacenamiento de `vbs-app/`. Las sesiones, las fotos originales, la clave de Laravel y los datos SMTP se conservan al actualizar.

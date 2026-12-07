@@ -58,6 +58,10 @@ fi
 
 tar -xzf "$package" -C "$release"
 mkdir -p -- "$release/bootstrap/cache"
+if [[ ! -r "$release/composer.json" ]]; then
+    echo 'El paquete de VBS no contiene composer.json. Publica de nuevo desde una versión actualizada del repositorio.' >&2
+    exit 1
+fi
 test -r "$release/vendor/autoload.php"
 test -r "$release/public/build/manifest.json"
 
